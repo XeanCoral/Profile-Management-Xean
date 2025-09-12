@@ -22,5 +22,6 @@ export default function Routers() {
 }
 
 if(document.getElementById("root")) {
+    // Remove StrictMode to prevent double API calls in development
     ReactDOM.render(<Routers />, document.getElementById("root"));
 }

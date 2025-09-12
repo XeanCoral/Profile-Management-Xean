@@ -1,28 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const DashboardList = ({ onEdit, onDelete }) => {
+const DashboardList = ({ onEdit, onDelete, isOnline }) => {
     const [dashboards, setDashboards] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        fetchDashboards();
-    }, []);
+        const loadDashboards = async () => {
+            try {
+                const response = await axios.get('/api/dashboards');
+                setDashboards(response.data);
+                setError(null);
+            } catch (error) {
+                setError('Failed to fetch dashboards');
+                console.error('Failed to fetch dashboards:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
 
-    const fetchDashboards = async () => {
-        try {
-            setLoading(true);
-            const response = await axios.get('/api/dashboards');
-            setDashboards(response.data);
-            setError(null);
-        } catch (err) {
-            setError('Failed to fetch dashboards');
-            console.error('Error fetching dashboards:', err);
-        } finally {
-            setLoading(false);
+        // Load dashboards if online or if isOnline prop is not provided (default to true)
+        if (isOnline !== false) {
+            loadDashboards();
         }
-    };
+    }, [isOnline]);
 
     const handleDelete = async (dashboardId) => {
         if (window.confirm('Are you sure you want to delete this dashboard?')) {
@@ -61,11 +63,11 @@ const DashboardList = ({ onEdit, onDelete }) => {
                         <thead style={{backgroundColor: '#4169E1', color: 'white'}}>
                             <tr>
                                 <th scope="col">Title</th>
-                                <th scope="col">Description</th>
-                                <th scope="col">Category</th>
+                                <th scope="col">Department</th>
+                                <th scope="col">Grade Level</th>
+                                <th scope="col">Subject</th>
+                                <th scope="col">School Year</th>
                                 <th scope="col">Status</th>
-                                <th scope="col">Priority</th>
-                                <th scope="col">Created</th>
                                 <th scope="col">Actions</th>
                             </tr>
                         </thead>
@@ -73,10 +75,12 @@ const DashboardList = ({ onEdit, onDelete }) => {
                             {dashboards.map(dashboard => (
                                 <tr key={dashboard.id}>
                                     <td className="fw-medium">{dashboard.title}</td>
-                                    <td>{dashboard.description || 'No description'}</td>
                                     <td>
                                         <span className="badge bg-secondary">{dashboard.category}</span>
                                     </td>
+                                    <td>{dashboard.grade_level || 'Not specified'}</td>
+                                    <td>{dashboard.subject || 'Not specified'}</td>
+                                    <td>{dashboard.school_year || 'Not specified'}</td>
                                     <td>
                                         <span className={`badge ${
                                             dashboard.status === 'active' ? 'bg-success' : 
@@ -85,10 +89,6 @@ const DashboardList = ({ onEdit, onDelete }) => {
                                             {dashboard.status}
                                         </span>
                                     </td>
-                                    <td>
-                                        <span className="badge bg-info">{dashboard.priority}</span>
-                                    </td>
-                                    <td>{new Date(dashboard.created_at).toLocaleDateString()}</td>
                                     <td>
                                         <div className="btn-group" role="group">
                                             <button 

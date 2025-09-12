@@ -36,8 +36,20 @@ class DashboardController extends Controller
                 'category' => 'required|string|max:255',
                 'status' => 'sometimes|string|in:active,inactive,pending',
                 'priority' => 'sometimes|integer|min:1|max:10',
+                'grade_level' => 'nullable|string|max:255',
+                'subject' => 'nullable|string|max:255',
+                'school_year' => 'nullable|string|max:255',
                 'data' => 'nullable|array',
             ]);
+
+            // Check for existing dashboard with same title and category to prevent duplicates
+            $existing = Dashboard::where('title', $validated['title'])
+                                ->where('category', $validated['category'])
+                                ->first();
+            
+            if ($existing) {
+                return response()->json(['error' => 'Dashboard with this title and category already exists'], 409);
+            }
 
             $dashboard = Dashboard::create($validated);
             return response()->json($dashboard, 201);
@@ -77,6 +89,9 @@ class DashboardController extends Controller
                 'category' => 'sometimes|required|string|max:255',
                 'status' => 'sometimes|string|in:active,inactive,pending',
                 'priority' => 'sometimes|integer|min:1|max:10',
+                'grade_level' => 'sometimes|nullable|string|max:255',
+                'subject' => 'sometimes|nullable|string|max:255',
+                'school_year' => 'sometimes|nullable|string|max:255',
                 'data' => 'sometimes|nullable|array',
             ]);
 

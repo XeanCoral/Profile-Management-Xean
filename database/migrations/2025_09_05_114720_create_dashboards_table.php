@@ -20,6 +20,9 @@ class CreateDashboardsTable extends Migration
             $table->string('category');
             $table->string('status')->default('active');
             $table->integer('priority')->default(1);
+            $table->string('grade_level')->nullable();
+            $table->string('subject')->nullable();
+            $table->string('school_year')->nullable();
             $table->json('data')->nullable();
             $table->timestamps();
         });

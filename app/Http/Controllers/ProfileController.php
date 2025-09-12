@@ -29,35 +29,40 @@ class ProfileController extends Controller
      */
     public function store(Request $request)
     {
-        try {
-            $validated = $request->validate([
-                'fname' => 'required|string|max:255',
-                'lname' => 'required|string|max:255',
-                'email' => 'required|email|max:255',
-                'phone' => 'required|string|max:20',
-                'address' => 'required|string|max:255',
-                'city' => 'required|string|max:255',
-                'state' => 'required|string|max:255',
-                'zipCode' => 'required|string|max:20',
-                'country' => 'required|string|max:255',
-            ]);
+        $validated = $request->validate([
+            'fname' => 'required|string|max:255',
+            'lname' => 'required|string|max:255',
+            'email' => 'required|email|unique:profiles,email',
+            'phone' => 'required|string|max:20',
+            'address' => 'required|string|max:500',
+            'city' => 'required|string|max:100',
+            'state' => 'required|string|max:100',
+            'zipCode' => 'required|string|max:20',
+            'country' => 'required|string|max:100',
+        ]);
 
-            $profile = Profile::create([
-                'fname' => $validated['fname'],
-                'lname' => $validated['lname'],
-                'email' => $validated['email'],
-                'phone' => $validated['phone'],
-                'address' => $validated['address'],
-                'city' => $validated['city'],
-                'state' => $validated['state'],
-                'zip_code' => $validated['zipCode'],
-                'country' => $validated['country'],
-            ]);
-
-            return response()->json($profile, 201);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 422);
+        // Additional check for duplicate profiles based on name and email
+        $existing = Profile::where('email', $validated['email'])
+                          ->orWhere(function($query) use ($validated) {
+                              $query->where('fname', $validated['fname'])
+                                    ->where('lname', $validated['lname'])
+                                    ->where('phone', $validated['phone']);
+                          })
+                          ->first();
+        
+        if ($existing) {
+            return response()->json(['error' => 'Profile with this email or name/phone combination already exists'], 409);
         }
+
+        // Map zipCode to zip_code for database
+        if (isset($validated['zipCode'])) {
+            $validated['zip_code'] = $validated['zipCode'];
+            unset($validated['zipCode']);
+        }
+
+        $profile = Profile::create($validated);
+
+        return response()->json($profile, 201);
     }
 
     /**

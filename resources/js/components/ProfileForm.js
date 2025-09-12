@@ -15,6 +15,9 @@ const ProfileForm = ({ profile, onSave, onCancel }) => {
     });
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [successMessage, setSuccessMessage] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
 
     useEffect(() => {
         if (profile) {
@@ -56,6 +59,10 @@ const ProfileForm = ({ profile, onSave, onCancel }) => {
                 [name]: ''
             }));
         }
+        
+        // Clear messages when user starts typing
+        if (successMessage) setSuccessMessage('');
+        if (errorMessage) setErrorMessage('');
     };
 
     const validateForm = () => {
@@ -85,16 +92,26 @@ const ProfileForm = ({ profile, onSave, onCancel }) => {
         e.preventDefault();
         
         if (!validateForm()) return;
+        
+        // Stronger duplicate prevention
+        if (loading || isSubmitting) return;
 
         setLoading(true);
+        setIsSubmitting(true);
+        setSuccessMessage('');
+        setErrorMessage('');
+        setErrors({});
+        
         try {
             let response;
             if (profile) {
                 // Update existing profile
                 response = await axios.put(`/api/profiles/${profile.id}`, formData);
+                setSuccessMessage('Profile updated successfully!');
             } else {
                 // Create new profile
                 response = await axios.post('/api/register', formData);
+                setSuccessMessage('Profile created successfully!');
             }
             
             if (onSave) onSave(response.data);
@@ -113,15 +130,24 @@ const ProfileForm = ({ profile, onSave, onCancel }) => {
                     country: ''
                 });
             }
+            
+            // Small delay to prevent rapid resubmission
+            await new Promise(resolve => setTimeout(resolve, 500));
         } catch (err) {
-            if (err.response && err.response.data && err.response.data.errors) {
+            if (err.response && err.response.status === 409) {
+                setErrorMessage('Profile with this email or name/phone combination already exists!');
+            } else if (err.response && err.response.data && err.response.data.errors) {
                 setErrors(err.response.data.errors);
+                setErrorMessage('Please check the form for validation errors.');
+            } else if (err.response && err.response.data && err.response.data.error) {
+                setErrorMessage(err.response.data.error);
             } else {
-                setErrors({ general: 'An error occurred while saving the profile' });
+                setErrorMessage('Failed to save profile. Please try again.');
             }
             console.error('Error saving profile:', err);
         } finally {
             setLoading(false);
+            setIsSubmitting(false);
         }
     };
 
@@ -134,6 +160,24 @@ const ProfileForm = ({ profile, onSave, onCancel }) => {
                             <h3 style={{fontSize: '20px'}}>{profile ? 'Edit Profile' : 'Create New Profile'}</h3>
                         </div>
                         <div className="card-body">
+                            {/* Success Message */}
+                            {successMessage && (
+                                <div className="alert alert-success alert-dismissible fade show" role="alert">
+                                    <i className="fas fa-check-circle me-2"></i>
+                                    {successMessage}
+                                    <button type="button" className="btn-close" onClick={() => setSuccessMessage('')}></button>
+                                </div>
+                            )}
+                            
+                            {/* Error Message */}
+                            {errorMessage && (
+                                <div className="alert alert-danger alert-dismissible fade show" role="alert">
+                                    <i className="fas fa-exclamation-triangle me-2"></i>
+                                    {errorMessage}
+                                    <button type="button" className="btn-close" onClick={() => setErrorMessage('')}></button>
+                                </div>
+                            )}
+                            
                             {errors.general && (
                                 <div className="alert alert-danger">{errors.general}</div>
                             )}
@@ -309,10 +353,10 @@ const ProfileForm = ({ profile, onSave, onCancel }) => {
                                     <button 
                                         type="submit" 
                                         className="btn"
-                                        disabled={loading}
+                                        disabled={loading || isSubmitting}
                                         style={{backgroundColor: '#4169E1', color: 'white', border: 'none', fontSize: '20px'}}
                                     >
-                                        {loading ? 'Saving...' : (profile ? 'Update Profile' : 'Create Profile')}
+                                        {(loading || isSubmitting) ? 'Saving...' : (profile ? 'Update Profile' : 'Create Profile')}
                                     </button>
                                 </div>
                             </form>

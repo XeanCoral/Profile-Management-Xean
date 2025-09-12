@@ -22,6 +22,9 @@ class Dashboard extends Model
         'category',
         'status',
         'priority',
+        'grade_level',
+        'subject',
+        'school_year',
         'data',
     ];
 
