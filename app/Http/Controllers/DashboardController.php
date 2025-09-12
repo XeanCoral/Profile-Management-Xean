@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\dashboard;
+use App\Models\Dashboard;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -14,7 +14,11 @@ class DashboardController extends Controller
      */
     public function index()
     {
-        //
+        try {
+            return response()->json(Dashboard::all(), 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
     /**
@@ -25,40 +29,77 @@ class DashboardController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        try {
+            $validated = $request->validate([
+                'title' => 'required|string|max:255',
+                'description' => 'nullable|string',
+                'category' => 'required|string|max:255',
+                'status' => 'sometimes|string|in:active,inactive,pending',
+                'priority' => 'sometimes|integer|min:1|max:10',
+                'data' => 'nullable|array',
+            ]);
+
+            $dashboard = Dashboard::create($validated);
+            return response()->json($dashboard, 201);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        }
     }
 
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\dashboard  $dashboard
+     * @param  \App\Models\Dashboard  $dashboard
      * @return \Illuminate\Http\Response
      */
-    public function show(dashboard $dashboard)
+    public function show(Dashboard $dashboard)
     {
-        //
+        try {
+            return response()->json($dashboard, 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 404);
+        }
     }
 
     /**
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\dashboard  $dashboard
+     * @param  \App\Models\Dashboard  $dashboard
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, dashboard $dashboard)
+    public function update(Request $request, Dashboard $dashboard)
     {
-        //
+        try {
+            $validated = $request->validate([
+                'title' => 'sometimes|required|string|max:255',
+                'description' => 'sometimes|nullable|string',
+                'category' => 'sometimes|required|string|max:255',
+                'status' => 'sometimes|string|in:active,inactive,pending',
+                'priority' => 'sometimes|integer|min:1|max:10',
+                'data' => 'sometimes|nullable|array',
+            ]);
+
+            $dashboard->update($validated);
+            return response()->json($dashboard, 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\dashboard  $dashboard
+     * @param  \App\Models\Dashboard  $dashboard
      * @return \Illuminate\Http\Response
      */
-    public function destroy(dashboard $dashboard)
+    public function destroy(Dashboard $dashboard)
     {
-        //
+        try {
+            $dashboard->delete();
+            return response()->json(['message' => 'Dashboard deleted successfully'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 }

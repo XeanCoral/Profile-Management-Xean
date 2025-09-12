@@ -15,6 +15,12 @@ class CreateDashboardsTable extends Migration
     {
         Schema::create('dashboards', function (Blueprint $table) {
             $table->id();
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->string('category');
+            $table->string('status')->default('active');
+            $table->integer('priority')->default(1);
+            $table->json('data')->nullable();
             $table->timestamps();
         });
     }

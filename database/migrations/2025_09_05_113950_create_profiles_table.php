@@ -15,6 +15,15 @@ class CreateProfilesTable extends Migration
     {
         Schema::create('profiles', function (Blueprint $table) {
             $table->id();
+            $table->string('fname');
+            $table->string('lname');
+            $table->string('email')->unique();
+            $table->string('phone', 20);  // Changed from integer to string
+            $table->string('address');
+            $table->string('city');
+            $table->string('state');
+            $table->string('zip_code');    // Fixed column name
+            $table->string('country');
             $table->timestamps();
         });
     }

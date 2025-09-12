@@ -17,18 +17,19 @@ class Dashboard extends Model
 
     // Mass assignable columns
     protected $fillable = [
-        'user_id',
-        'widget_name',
-        'settings',
-        'last_viewed',
+        'title',
+        'description',
+        'category',
+        'status',
+        'priority',
+        'data',
     ];
 
     // If you want timestamps automatically handled (created_at, updated_at)
     public $timestamps = true;
 
-    // Relationships
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
+    // Cast JSON data field
+    protected $casts = [
+        'data' => 'array',
+    ];
 }
