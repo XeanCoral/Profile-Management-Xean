@@ -32,6 +32,13 @@ Route::get('/dashboards/{dashboard}', [\App\Http\Controllers\DashboardController
 Route::put('/dashboards/{dashboard}', [\App\Http\Controllers\DashboardController::class, 'update']);
 Route::delete('/dashboards/{dashboard}', [\App\Http\Controllers\DashboardController::class, 'destroy']);
 
+// Profile Table routes
+Route::get('/profile-tables', [\App\Http\Controllers\ProfileTableController::class, 'index']);
+Route::post('/profile-tables', [\App\Http\Controllers\ProfileTableController::class, 'store']);
+Route::get('/profile-tables/{profileTable}', [\App\Http\Controllers\ProfileTableController::class, 'show']);
+Route::put('/profile-tables/{profileTable}', [\App\Http\Controllers\ProfileTableController::class, 'update']);
+Route::delete('/profile-tables/{profileTable}', [\App\Http\Controllers\ProfileTableController::class, 'destroy']);
+
 Route::middleware('auth:api')->group(function () {
     
 });

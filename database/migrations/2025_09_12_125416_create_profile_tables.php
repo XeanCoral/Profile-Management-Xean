@@ -15,6 +15,13 @@ class CreateProfileTables extends Migration
     {
         Schema::create('profile_tables', function (Blueprint $table) {
             $table->id();
+            $table->string('name');
+            $table->text('description')->nullable();
+            $table->string('table_type')->default('general');
+            $table->string('status')->default('active');
+            $table->integer('capacity')->default(1);
+            $table->string('location')->nullable();
+            $table->json('metadata')->nullable();
             $table->timestamps();
         });
     }

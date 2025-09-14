@@ -6,6 +6,7 @@ import Example from "./Example";
 import Home from './Home';
 import ProfileManager from './ProfileManager';
 import DashboardManager from './DashboardManager';
+import ProfileTableManager from './ProfileTableManager';
 
 export default function Routers() {
   return (
@@ -14,6 +15,8 @@ export default function Routers() {
             <Route path="/" element={<ProfileManager/>} />
             <Route path="/profiles" element={<ProfileManager/>} />
             <Route path="/dashboards" element={<DashboardManager/>} />
+            <Route path="/profile-tables" element={<ProfileTableManager/>} />
+            <Route path="/Profile_Tables" element={<ProfileTableManager/>} />
             <Route path="/example" element={<Example/>} />
             <Route path="/home" element={<Home/>} />
         </Routes>
